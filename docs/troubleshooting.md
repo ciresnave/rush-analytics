@@ -1,19 +1,8 @@
 # Troubleshooting
 
-### Common Errors
-
-#### `InvalidAPIKeyError`
-- **Cause**: Invalid API key.
-- **Solution**: Verify your API key.
-
-#### `RateLimitExceededError`
-- **Cause**: Too many requests.
-- **Solution**: Wait before retrying.
-
-#### `NotFoundError`
-- **Cause**: Resource not found.
-- **Solution**: Verify the endpoint or resource ID.
-
-#### `InternalServerError`
-- **Cause**: Server error.
-- **Solution**: Retry after some time.
+- `ForbiddenError`: check the key, that your plan includes API access (the vendor
+  says Pro and higher), that the subscription is current and that a thread is free.
+- `RateLimitError`: the vendor allows one request per second.
+- `BadRequestError`: compare your fields with the
+  [API reference](https://app.rush-analytics.com/apiv2/doc/); the message is in
+  the exception's `body`.

@@ -10,5 +10,5 @@ plugins:
             docstring_style: google
 nav:
   - Home: index.md
-  - API Reference:
-      - Endpoints: endpoints.md
+  - API reference: reference.md
+  - Troubleshooting: troubleshooting.md

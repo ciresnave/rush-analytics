@@ -10,4 +10,4 @@ Link to any related issues.
 
 - [ ] Tests added or updated
 - [ ] Documentation updated
-- [ ] Code formatted with `black`
+- [ ] `uv run ruff check` passes

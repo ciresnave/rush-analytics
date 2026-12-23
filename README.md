@@ -1,52 +1,78 @@
 # Rush Analytics Python Client
 
 [![Build Status](https://github.com/CireSnave/rush-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/CireSnave/rush-analytics/actions)
-[![Coverage Status](https://img.shields.io/codecov/c/github/CireSnave/rush-analytics)](https://codecov.io/gh/CireSnave/rush-analytics)
-[![PyPI Version](https://img.shields.io/pypi/v/rush-analytics)](https://pypi.org/project/rush-analytics/)
 [![License](https://img.shields.io/github/license/CireSnave/rush-analytics)](LICENSE)
 
-Rush Analytics is a Python client for interacting with the Rush Analytics API. This client provides a simple interface for making requests to the API and handling responses.
-
-## Features
-
-- Easy-to-use methods for accessing various API endpoints.
-- Built-in error handling and response parsing.
-- Unit tests to ensure functionality and reliability.
+A Python client, sync and async, for version 2 of the Rush Analytics API. It is not made or endorsed by Rush Analytics.
 
 ## Installation
 
-To install the Rush Analytics client, use a package manager that can pull it from PyPI:
+Python 3.12 or later. Not yet on PyPI; install from a checkout:
 
 ```bash
-pip install rush-analytics
+pip install .
 ```
 
-## Documentation
+## Usage
 
-For detailed usage examples, troubleshooting steps, and API references, visit the [documentation](docs/index.md).
+```python
+from rush_analytics import RushAnalyticsClient
 
-## Examples
+with RushAnalyticsClient("your_api_key") as client:
+    project = client.create_top10(
+        name="My project",
+        depth=10,
+        searchEngine="Google",
+        region={"type": ".de", "id": 1003854, "lang": "de"},
+        keywords=["example keyword"],
+    )
+    print(client.status(project["type"], project["id"]))
+    print(client.result("top10", project["id"]))
+```
 
-For interactive examples, check out the [examples/](examples/) folder.
+Creating a project uses your plan's limits. The `create_*` methods take the
+field names of the [vendor's API reference](https://app.rush-analytics.com/apiv2/doc/)
+as keyword arguments; `apikey` is added for you.
 
-## Running Tests
+`AsyncRushAnalyticsClient` has the same methods; await each one and use
+`async with`.
 
-To run the unit tests for the Rush Analytics client, use the following command:
+| Methods | Purpose |
+|---|---|
+| `create_rank_tracker`, `create_fast_positions`, `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat`, `create_adwords`, `create_ai_results_tracker` | Create a project |
+| `update_rank_tracker` | Collect new positions for a rank tracker project |
+| `status`, `balance`, `project_ids` | Project status and account |
+| `result`, `rank_tracker_result`, `ai_tracker_result`, `gds` | Results |
+| `languages`, `google_regions`, `yandex_regions`, `frequencies` | Public reference lists, as text lines |
+
+## Errors
+
+Every error derives from `RushAnalyticsError`. `APIError` subclasses are
+`BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
+access, expired subscription or no free threads), `NotFoundError` (404),
+`RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
+response arrived; `ResponseError` means the body was not JSON.
+
+GET requests are retried twice on 429, 5xx and transport errors. POST requests
+are never retried, so a project is not created twice. The vendor allows one
+request per second; the client does not pace your calls.
+
+## API key safety
+
+The API takes the key in the query string. This package keeps it out of its
+exceptions, but `httpx` logs full request URLs at `INFO` level: if you enable
+`INFO` logging, raise the `httpx` logger to `WARNING`.
+
+## Development
 
 ```bash
-python -m unittest discover tests
+uv sync
+uv run ruff check
+uv run pytest
 ```
 
-## Contributing
-
-Contributions are welcome! Please open an issue or submit a pull request for any improvements or bug fixes.
-
-## Community
-
-Join the discussion and connect with other developers:
-
-- [GitHub Discussions](https://github.com/CireSnave/rush-analytics/discussions)
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file for more details.
+MIT. See [LICENSE](LICENSE).

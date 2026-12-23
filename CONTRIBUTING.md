@@ -29,13 +29,11 @@ Please note that all contributors are expected to adhere to our [Code of Conduct
    (Note: We use uv as our package manager.  You can use pip, poetry, etc.)
 3. Run tests:
    ```bash
-   python -m unittest discover tests
+   uv run pytest
    ```
 
 ## Style Guide
 
-- Use `black` for code formatting.
-- Use `flake8` for linting.
-- Use `mypy` for type checking.
+- Run `uv run ruff check` before opening a pull request.
 
 Thank you for contributing!
