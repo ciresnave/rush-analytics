@@ -1,30 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
 [project]
 name = "rush-analytics"
-authors = [{ name = "Eric Evans", email = "CireSnave@gmail.com" }]
-version = "0.1.0"
-description = "A Python client for Rush Analytics API"
+version = "0.2.0"
+description = "A Python client for the Rush Analytics API"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eric Evans", email = "CireSnave@gmail.com" }]
 keywords = ["rush analytics", "API client", "SEO tools"]
-dependencies = [
-    "requests>=2.32.3",
-    "httpx>=0.28.1",
-    "pydantic>=1.10.0",
-]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent"
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
 ]
-urls = { "Homepage" = "https://github.com/yourusername/rush-analytics",  "Documentation" = "https://github.com/yourusername/rush-analytics#readme", "Source" = "https://github.com/yourusername/rush-analytics", "Tracker" = "https://github.com/yourusername/rush-analytics/issues"}
+dependencies = ["httpx>=0.29.0"]
+
+[project.urls]
+Homepage = "https://github.com/ciresnave/rush-analytics"
+Source = "https://github.com/ciresnave/rush-analytics"
+Issues = "https://github.com/ciresnave/rush-analytics/issues"
 
 [dependency-groups]
-dev = [
-    "setuptools>=78.1.0",
-]
+dev = ["pytest>=9.2.0", "ruff>=0.17.8"]
 docs = [
-    "mkdocstrings[python]>=0.29.1",
     "mkdocs>=1.6.1",
     "mkdocs-material>=9.6.11",
+    "mkdocstrings[python]>=0.29.1",
 ]
+
+[tool.ruff]
+line-length = 95
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

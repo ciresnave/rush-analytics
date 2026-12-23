@@ -1,0 +1,42 @@
+"""Exceptions raised by the client. None of them carries the API key."""
+
+
+class RushAnalyticsError(Exception):
+    """Base class for every error raised by this package."""
+
+
+class TransportError(RushAnalyticsError):
+    """The request did not get an HTTP response (timeout, DNS, TLS, ...)."""
+
+
+class ResponseError(RushAnalyticsError):
+    """A successful response had a body that could not be decoded."""
+
+
+class APIError(RushAnalyticsError):
+    """The API answered with an error status."""
+
+    def __init__(self, status_code: int, body: str) -> None:
+        super().__init__(f"HTTP {status_code}: {body}" if body else f"HTTP {status_code}")
+        self.status_code = status_code
+        self.body = body
+
+
+class BadRequestError(APIError):
+    """400: invalid input."""
+
+
+class ForbiddenError(APIError):
+    """403: bad key, plan without API access, expired subscription or no free threads."""
+
+
+class NotFoundError(APIError):
+    """404: no such resource."""
+
+
+class RateLimitError(APIError):
+    """429: too many requests."""
+
+
+class ServerError(APIError):
+    """5xx: the server failed."""
