@@ -1,4 +1,5 @@
 site_name: Rush Analytics API Documentation
+site_url: https://ciresnave.github.io/rush-analytics/
 theme:
   name: material
 plugins:

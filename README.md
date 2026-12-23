@@ -1,9 +1,12 @@
 # Rush Analytics Python Client
 
 [![Build Status](https://github.com/CireSnave/rush-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/CireSnave/rush-analytics/actions)
+[![Coverage](https://img.shields.io/endpoint?url=https://ciresnave.github.io/rush-analytics/coverage-badge.json)](https://ciresnave.github.io/rush-analytics/)
 [![License](https://img.shields.io/github/license/CireSnave/rush-analytics)](LICENSE)
 
 A Python client, sync and async, for version 2 of the Rush Analytics API. It is not made or endorsed by Rush Analytics.
+
+Documentation: <https://ciresnave.github.io/rush-analytics/>
 
 ## Installation
 
