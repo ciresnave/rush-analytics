@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2]
+
+### Changed
+- README lists every call's signature, accepted values and return behaviour.
+- CI fails below 95% coverage and pins its actions by commit.
+
 ## [0.2.1] - 2026-12-23 (allocated by pm-assist; additive docs and coverage, patch)
 
 ### Added

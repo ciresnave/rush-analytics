@@ -10,5 +10,11 @@ This document outlines the planned features and improvements for the Rush Analyt
 - Host the documentation online using GitHub Pages.
 - Publish the library to the official PyPI repository.
 
+## Quality
+- A fresh reader given only the README uses the client with no guesses.
+- Keep dependencies at their latest versions and the newest Python in CI.
+- Sweep open issues and PRs weekly until each has a disposition.
+- Mutation test the client and record the tool and baseline.
+
 ## Long-Term Goals (3+ Months)
 - Build a community around the library by encouraging contributions and feedback.

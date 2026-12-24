@@ -40,6 +40,25 @@ as keyword arguments; `apikey` is added for you.
 `AsyncRushAnalyticsClient` has the same methods; await each one and use
 `async with`.
 
+Every method except the reference lists returns the decoded JSON exactly as the
+vendor sent it; the client does not check or reshape it, so a failure reported
+with status 200 is returned like any other reply. The fields of those replies,
+including how `status` shows that a project is finished, are in the vendor's API
+reference; this client has not been run against the live API.
+
+| Call | Notes |
+|---|---|
+| `status(project_type, project_id)` | `project_type` is the number in the `type` field of a `create_*` reply |
+| `balance()`, `project_ids(project_type=None)` | |
+| `update_rank_tracker(project_id)` | a POST |
+| `result(kind, project_id)` | `kind`: `fpp`, `top10`, `indexation`, `suggest`, `wordstat`, `adwords` |
+| `rank_tracker_result(report, project_id, page=1, *, period_start=None, period_end=None, competitor=None)` | `report`: `dynamic`, `visibility`, `competitors`, `regions`, `positions_history`, `urls_history`, `snippets_history`, `competitors_visibility`, `competitors_leaders`, `competitors_positions` (needs `competitor`), `compare_regions` |
+| `ai_tracker_result(report, project_id, *, period_start=None, period_end=None)` | `report`: `brand`, `sources`, `competitors/brands`, `competitors/domains` |
+| `gds(report, project_id)` | Google Data Studio feeds: `schema`, `positions`, `tops`, `competitors_visibility`, `visibility` |
+| `languages()`, `google_regions()`, `yandex_regions()`, `frequencies()` | `list[str]`; need a client, but the key is not sent |
+
+An unknown `kind` or `report` raises `ValueError` before anything is sent.
+
 | Methods | Purpose |
 |---|---|
 | `create_rank_tracker`, `create_fast_positions`, `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat`, `create_adwords`, `create_ai_results_tracker` | Create a project |
@@ -50,7 +69,9 @@ as keyword arguments; `apikey` is added for you.
 
 ## Errors
 
-Every error derives from `RushAnalyticsError`. `APIError` subclasses are
+Import the exceptions from `rush_analytics`. Apart from `ValueError` for bad
+arguments, every error derives from `RushAnalyticsError`. Any other non-2xx status
+raises `APIError` itself, which has `status_code` and `body`. Its subclasses are
 `BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
 access, expired subscription or no free threads), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
