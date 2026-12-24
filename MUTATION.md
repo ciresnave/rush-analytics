@@ -11,3 +11,14 @@ Tool: cosmic-ray 8.9.0 on `src/rush_analytics`, **full run** at `53a8933`, Pytho
 | needs-a-slow-test | 0 | | |
 | needs-network | 0 | | The client is untested against the live API (no key); a live test would add rows, not remove survivors |
 
+## Survivors read from the results database (all 113, by line of `client.py`)
+
+| Lines | Count | What | Class |
+|---|---|---|---|
+| 150, 166, 167, 168, 186, 187, 259, 303 | 88 | the union operator replaced by another operator in a `X \| None` parameter annotation (11 each) | annotation: `from __future__ import annotations` (line 14) stops it being evaluated, so it survives on 3.12 and 3.14 alike |
+| 218 | 22 | the same, on the two annotations of `_delay` (`int \| None`, `float \| None`; 11 each) | annotation |
+| 225 | 3 | `attempt >= self._retries` to `==`; `request.method != "GET"` to `is not` and to `>` | equivalent (see above); none is a real gap |
+
+88 + 22 = 110 annotation mutants, plus 3 equivalent = 113. `_delay` is called only from the four retry sites, with `attempt` counting up from 0, so it never exceeds `retries`; the method is always the literal `"GET"` or `"POST"`. No test was added: a test that calls the private `_delay` with an impossible `attempt` would only pin the mutant, not a README claim.
+
+Counts at `53a8933`; later commits to `04acc03` change only `MUTATION.md` and `ROADMAP.md` (no `src`, no tests).
