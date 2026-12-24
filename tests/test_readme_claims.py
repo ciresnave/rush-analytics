@@ -1,10 +1,12 @@
 """README claims that no other test held: its lists, its floor, and the absence of pacing."""
 
+import json
 import re
 import tomllib
 from pathlib import Path
 
 import httpx
+import pytest
 
 import rush_analytics.client as client_module
 from rush_analytics import RushAnalyticsClient
@@ -58,3 +60,60 @@ def test_the_client_does_not_pace_successful_calls(monkeypatch) -> None:
 
     assert len(requests) == 5
     assert waited == []
+
+
+def test_a_key_passed_as_a_field_is_replaced_by_the_clients() -> None:
+    seen: list[bytes] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        seen.append(request.content)
+        return httpx.Response(200, json={})
+
+    client = RushAnalyticsClient("real", transport=httpx.MockTransport(reply))
+    client.create_top10(name="n", apikey="mine")
+
+    assert json.loads(seen[0]) == {"name": "n", "apikey": "real"}
+
+
+def test_the_constructor_defaults_and_checks_in_the_readme() -> None:
+    import inspect
+
+    from rush_analytics import AsyncRushAnalyticsClient
+
+    for cls in (RushAnalyticsClient, AsyncRushAnalyticsClient):
+        parameters = inspect.signature(cls).parameters
+        assert [
+            p for p in parameters if parameters[p].kind is not inspect.Parameter.KEYWORD_ONLY
+        ] == ["api_key"]
+        assert parameters["timeout"].default == 30.0
+        assert parameters["retries"].default == 2
+        assert list(parameters) == ["api_key", "base_url", "timeout", "retries", "transport"]
+        with pytest.raises(ValueError):
+            cls("")
+        with pytest.raises(ValueError):
+            cls("k", retries=-1)
+
+
+def test_periods_are_sent_as_given_and_none_leaves_them_out() -> None:
+    requests: list[httpx.Request] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={})
+
+    client = RushAnalyticsClient("k", transport=httpx.MockTransport(reply))
+    client.rank_tracker_result("dynamic", 1, period_start="2026-01-01", period_end="soon")
+    client.rank_tracker_result("dynamic", 1)
+
+    assert dict(requests[0].url.params) == {
+        "periodStart": "2026-01-01",
+        "periodEnd": "soon",
+        "apikey": "k",
+    }
+    assert dict(requests[1].url.params) == {"apikey": "k"}
+
+
+def test_the_readme_names_the_distribution_the_project_declares() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    assert f"`{project['name']}`" in README

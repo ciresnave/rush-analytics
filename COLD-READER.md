@@ -1,0 +1,26 @@
+# Cold-reader trial (2026-12-24)
+
+Reader: a fresh model agent given the README text only, no tools, no code: a README trial. README text edited after it is **untrialled**. One line per guess; **fixed** = the README now says it.
+
+1. Pip name: **fixed** (distribution `rush-analytics`, import `rush_analytics`; test).
+2. `create_*` reply fields: left (the vendor's; stated).
+3. `balance()` return type: left (the vendor's JSON; stated).
+4. `status` type number vs `result` kind string: left (stated: `project_type` is the number in the `type` field of a `create_*` reply).
+5. How `status` shows a finished project: left (the vendor's reference; stated).
+6. Detecting a failure returned with status 200: left (stated that it is returned like any reply; the vendor's fields say).
+7. Required fields per `create_*`: left (the vendor's reference).
+8. Valid `region` values: left (the vendor's reference).
+9. Valid kwargs of the other `create_*`: left (the vendor's reference).
+10. `apikey` passed by hand: **fixed** (replaced by the client's key; test).
+11. `project_ids(None)` and the valid types: left (None omits the filter; the types are the vendor's).
+12. Date format of `period_start`/`period_end`, page numbers: **fixed** for the format (strings as given, `None` omits; test); the page count is the vendor's.
+13. `competitors/brands` passed literally: left (it is a report name in the list).
+14. `update_rank_tracker` return value: left (the vendor's JSON).
+15. Reference-list lines stripped or not: left (stated "as text lines"; the code strips; a line-level claim not worth a sentence).
+16. Async import path and `aclose`: **fixed** (imported from `rush_analytics`; `aclose` is lifecycle, left).
+17. Constructor options (timeout, base URL, retries): **fixed** (signature and defaults; test).
+18. Retries: **fixed** (three tries in all, after 1 s and then 2 s; test).
+19. `ResponseError` for the text reference lists: left (it applies to JSON methods; the lists return text).
+20. `ValueError` for a bad `project_type`: left (only `kind` and `report` are checked, as stated).
+21. Whether `APIError.body` holds the key: left (stated: the key is kept out of exceptions).
+Contradictions it saw: none hard; "not run against the live API" next to detailed retry and error behaviour (stated as such: the behaviour is tested against a fake server).

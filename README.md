@@ -10,7 +10,7 @@ Documentation: <https://ciresnave.github.io/rush-analytics/>
 
 ## Installation
 
-Python 3.12 or later. Not yet on PyPI; install from a checkout:
+Python 3.12 or later. Not yet on PyPI; install from a checkout (the distribution is named `rush-analytics`, the import `rush_analytics`):
 
 ```bash
 pip install .
@@ -35,10 +35,11 @@ with RushAnalyticsClient("your_api_key") as client:
 
 Creating a project uses your plan's limits. The `create_*` methods take the
 field names of the [vendor's API reference](https://app.rush-analytics.com/apiv2/doc/)
-as keyword arguments; `apikey` is added for you.
+as keyword arguments; `apikey` is added for you, and one you pass is replaced by the client's key.
 
-`AsyncRushAnalyticsClient` has the same methods; await each one and use
-`async with`.
+`AsyncRushAnalyticsClient` (also imported from `rush_analytics`) has the same methods; await each one and use `async with`.
+
+Both are built as `RushAnalyticsClient(api_key, *, base_url=..., timeout=30.0, retries=2, transport=None)`. Everything after the key is keyword-only; an empty key or a negative `retries` raises `ValueError`.
 
 Every method except the reference lists returns the decoded JSON exactly as the
 vendor sent it; the client does not check or reshape it, so a failure reported
@@ -65,6 +66,8 @@ with `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat` or
 
 An unknown `kind` or `report` raises `ValueError` before anything is sent.
 
+`period_start` and `period_end` are strings sent as given, in the vendor's format; `None` leaves them out.
+
 | Methods | Purpose |
 |---|---|
 | `create_rank_tracker`, `create_fast_positions`, `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat`, `create_adwords`, `create_ai_results_tracker` | Create a project |
@@ -83,7 +86,7 @@ access, expired subscription or no free threads), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
 response arrived; `ResponseError` means the body was not JSON.
 
-GET requests are retried twice on 429, 5xx and transport errors. POST requests
+GET requests are retried twice (three tries in all, after 1 s and then 2 s) on 429, 5xx and transport errors. POST requests
 are never retried, so a project is not created twice. The vendor allows one
 request per second; the client does not pace your calls.
 
