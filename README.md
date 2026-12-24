@@ -86,7 +86,7 @@ access, expired subscription or no free threads), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
 response arrived; `ResponseError` means the body was not JSON.
 
-GET requests are retried twice (three tries in all, after 1 s and then 2 s) on 429, 5xx and transport errors. POST requests
+GET requests are retried up to `retries` times (default 2: three tries in all, after waits of 1 s, then 2 s, doubling each time) on 429, 5xx and transport errors; `retries=0` turns retrying off. POST requests
 are never retried, so a project is not created twice. The vendor allows one
 request per second; the client does not pace your calls.
 

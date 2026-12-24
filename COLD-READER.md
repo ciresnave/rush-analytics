@@ -24,3 +24,7 @@ Reader: a fresh model agent given the README text only, no tools, no code: a REA
 20. `ValueError` for a bad `project_type`: left (only `kind` and `report` are checked, as stated).
 21. Whether `APIError.body` holds the key: left (stated: the key is kept out of exceptions).
 Contradictions it saw: none hard; "not run against the live API" next to detailed retry and error behaviour (stated as such: the behaviour is tested against a fake server).
+
+## Narrow check (Haiku, 2026-12-24)
+
+Label: a narrow check of the 6 edited sentences only (text pasted, no tools), not a README trial. No hard conflict; one tension: "retried twice" against configurable `retries`. The README now says retried up to `retries` times (default 2, waits doubling from 1 s, `retries=0` turns it off; test `test_a_get_is_tried_retries_plus_one_times_with_doubling_waits`, red when the wait is changed). Text after this is untrialled. Left as the vendor's or obvious: the date format, `Retry-After` (not read), whether `async with` is required (it closes the client), what `transport` accepts (an httpx transport).

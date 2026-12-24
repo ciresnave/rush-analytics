@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+import rush_analytics
 import rush_analytics.client as client_module
 from rush_analytics import RushAnalyticsClient
 
@@ -117,3 +118,23 @@ def test_the_readme_names_the_distribution_the_project_declares() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 
     assert f"`{project['name']}`" in README
+
+
+@pytest.mark.parametrize("retries", [0, 1, 3])
+def test_a_get_is_tried_retries_plus_one_times_with_doubling_waits(
+    monkeypatch, retries
+) -> None:
+    waited: list[float] = []
+    monkeypatch.setattr(client_module.time, "sleep", waited.append)
+    count: list[int] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        count.append(1)
+        return httpx.Response(500)
+
+    client = RushAnalyticsClient("k", retries=retries, transport=httpx.MockTransport(reply))
+    with pytest.raises(rush_analytics.ServerError):
+        client.balance()
+
+    assert len(count) == retries + 1
+    assert waited == [float(2**n) for n in range(retries)]
