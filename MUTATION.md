@@ -1,6 +1,6 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0 on `src/rush_analytics`, rounds 3 and 4: 201 of 314 killed, 113 survived (5 timeouts counted as killed, limit 60 s).
+Tool: cosmic-ray 8.9.0 on `src/rush_analytics`, **full run** at `53a8933`, Python 3.14.7, per-mutant limit 60 s, baseline `pytest` passed first (100 tests): **314 listed, 201 killed, 113 survived, 0 timeouts, 0 without a test run.** (An earlier note counting 5 timeouts among the killed came from rounds 3 and 4 and is replaced by this run; a first pass on Python 3.12 gave the same 201 and 113.)
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
