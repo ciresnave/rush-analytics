@@ -96,3 +96,50 @@ def test_unreadable_body_is_cut_at_500_characters():
 def test_client_settings_are_keyword_only():
     with pytest.raises(TypeError):
         RushAnalyticsClient("k", "https://example.org")
+
+
+def test_a_request_cannot_be_changed_after_it_is_built():
+    request = client_module._Request("GET", "https://example.org")
+
+    with pytest.raises(AttributeError):
+        request.method = "POST"
+
+
+def test_competitor_is_required_for_a_report_name_built_at_run_time():
+    name = "".join(["competitors_", "positions"])
+
+    with pytest.raises(ValueError, match="requires a competitor"):
+        RushAnalyticsClient("k").rank_tracker_result(name, 1)
+
+
+def test_rank_tracker_periods_are_keyword_only():
+    _, transport = replying(200, "{}")
+    client = RushAnalyticsClient("k", transport=transport)
+
+    with pytest.raises(TypeError):
+        client.rank_tracker_result("competitors", 1, 1, "2026-01-01")
+
+
+def test_async_client_settings_are_keyword_only():
+    with pytest.raises(TypeError):
+        AsyncRushAnalyticsClient("k", "https://example.org")
+
+
+def stopping_after(limit):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        assert len(requests) <= limit, "retried too often"
+        return httpx.Response(500)
+
+    return requests, httpx.MockTransport(handler)
+
+
+def test_a_large_retry_count_stops_where_asked():
+    requests, transport = stopping_after(301)
+
+    with pytest.raises(APIError):
+        RushAnalyticsClient("k", retries=300, transport=transport).balance()
+
+    assert len(requests) == 301
