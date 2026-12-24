@@ -57,6 +57,12 @@ reference; this client has not been run against the live API.
 | `gds(report, project_id)` | Google Data Studio feeds: `schema`, `positions`, `tops`, `competitors_visibility`, `visibility` |
 | `languages()`, `google_regions()`, `yandex_regions()`, `frequencies()` | `list[str]`; need a client, but the key is not sent |
 
+Results of a project created with `create_fast_positions` are `result("fpp", id)`;
+with `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat` or
+`create_adwords`, `result` with the same name as `kind`; with
+`create_rank_tracker`, `rank_tracker_result`; with
+`create_ai_results_tracker`, `ai_tracker_result`.
+
 An unknown `kind` or `report` raises `ValueError` before anything is sent.
 
 | Methods | Purpose |
