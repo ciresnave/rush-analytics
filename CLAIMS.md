@@ -12,10 +12,10 @@ Checked 2026-12-24 against this branch. Tests are in `tests/`; `test_client.py` 
 | The kinds and reports listed in the table are the ones the client accepts | `trc::test_the_readme_lists_the_kinds_and_reports_the_client_accepts` |
 | `competitors_positions` needs `competitor`; the others do not | `tc::test_bad_arguments_send_nothing`, `tms::test_only_the_competitors_positions_report_needs_a_competitor` |
 | Reference lists send no key | `tc::test_reference_lists_send_no_key` |
-| Reference lists are `list[str]` of text lines | **untested** (the tests check that no key is sent, not the returned type) |
+| Reference lists are `list[str]` of text lines | `tc::test_reference_lists_send_no_key` (also asserts the returned value equals a list of strings) |
 | An unknown `kind` or `report` raises `ValueError` before anything is sent | `tc::test_bad_arguments_send_nothing` |
 | The methods table names every public method | `trc::test_the_methods_table_names_every_public_method` |
-| Which `result` / `rank_tracker_result` / `ai_tracker_result` reads which `create_*` project | **untested** (it describes the vendor's API, which the client has not been run against) |
+| Which `result` / `rank_tracker_result` / `ai_tracker_result` reads which `create_*` project | not a claim of this client: the README now attributes it to the vendor's API reference and says the client does not check it |
 | Exceptions importable from `rush_analytics`; all derive from `RushAnalyticsError` apart from `ValueError` | `tc::test_every_exported_error_derives_from_the_base` |
 | Status to exception: 400, 403, 404, 429, 5xx; any other non-2xx raises `APIError` itself with `status_code` and `body` | `tc::test_error_statuses_never_carry_the_key` |
 | `TransportError` means no response; `ResponseError` means the body was not JSON | `tc::test_transport_error_hides_the_key`, `tc::test_non_json_success` |
@@ -27,4 +27,4 @@ Checked 2026-12-24 against this branch. Tests are in `tests/`; `test_client.py` 
 | Not run against the live API; the vendor allows one request per second; Not on PyPI | not testable here (statements about the vendor and the release state) |
 | Development commands | not tested (commands, not behaviour) |
 
-Untested: 2. Not testable or not tested: 2 rows.
+Untested: 0. Not testable or not tested: 3 rows (the vendor mapping, vendor and release statements, development commands).

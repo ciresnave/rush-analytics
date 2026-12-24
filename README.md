@@ -57,7 +57,7 @@ reference; this client has not been run against the live API.
 | `gds(report, project_id)` | Google Data Studio feeds: `schema`, `positions`, `tops`, `competitors_visibility`, `visibility` |
 | `languages()`, `google_regions()`, `yandex_regions()`, `frequencies()` | `list[str]`; need a client, but the key is not sent |
 
-Results of a project created with `create_fast_positions` are `result("fpp", id)`;
+As the vendor's API reference describes it (this client does not check it), results of a project created with `create_fast_positions` are `result("fpp", id)`;
 with `create_top10`, `create_indexation`, `create_suggest`, `create_wordstat` or
 `create_adwords`, `result` with the same name as `kind`; with
 `create_rank_tracker`, `rank_tracker_result`; with
