@@ -21,5 +21,47 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
       - run: uv run ruff check
-      - run: uv run pytest
+      - run: uv run pytest --cov=rush_analytics --cov-report=term-missing
       - run: uv build
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked --group docs
+      - run: uv run mkdocs build --strict
+      - name: Measure coverage and write the badge data
+        run: |
+          uv run pytest --cov=rush_analytics --cov-report=json
+          uv run python - <<'PY'
+          import json
+          percent = json.load(open("coverage.json"))["totals"]["percent_covered_display"]
+          number = float(percent)
+          color = "brightgreen" if number >= 90 else "yellow" if number >= 75 else "red"
+          badge = {"schemaVersion": 1, "label": "coverage", "message": f"{percent}%", "color": color}
+          json.dump(badge, open("site/coverage-badge.json", "w"))
+          PY
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, docs]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
