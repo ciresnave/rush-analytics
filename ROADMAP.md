@@ -3,11 +3,11 @@
 This document outlines the planned features and improvements for the Rush Analytics Python Client.
 
 ## Short-Term Goals (1-2 Weeks)
-- Add badges to the `README.md` for build status, test coverage, and PyPI version.
+- Badges: build status, coverage and licence are in `README.md` and live (read 2026-12-24T22:15 UTC: Pages 200, `coverage-badge.json` 99%, badge SVG 200, a nonexistent file on the same host 404; last `main` run of `ci.yml` success at b683cd5). The PyPI version badge waits for the publish (PM).
 - Publish the library to Test PyPI for validation.
 
 ## Mid-Term Goals (1-2 Months)
-- Host the documentation online using GitHub Pages.
+- Documentation is hosted on GitHub Pages (`https://ciresnave.github.io/rush-analytics/`, built by `ci.yml` `deploy-docs` on every push to `main`; Pages enabled, workflow build type). Done.
 - Publish the library to the official PyPI repository.
 
 ## Quality
