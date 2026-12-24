@@ -175,3 +175,14 @@ def test_a_retry_after_header_is_not_read(monkeypatch: pytest.MonkeyPatch) -> No
     client.balance()
 
     assert waits == [1.0]
+
+
+def test_a_redirect_is_not_followed_and_raises_apierror() -> None:
+    def reply(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(302, headers={"Location": "http://example.test/"})
+
+    client = RushAnalyticsClient("k", transport=httpx.MockTransport(reply))
+    with pytest.raises(rush_analytics.APIError) as caught:
+        client.balance()
+
+    assert caught.value.status_code == 302

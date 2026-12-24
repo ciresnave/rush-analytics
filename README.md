@@ -84,7 +84,7 @@ raises `APIError` itself, which has `status_code` and `body`. Its subclasses are
 `BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
 access, expired subscription or no free threads), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
-response arrived; `ResponseError` means the body was not JSON. `APIError.body` is the reply text, stripped, with your key replaced by `***`, cut at 500 characters; a status not listed above (401, for instance) raises `APIError` itself.
+response arrived; `ResponseError` means the body was not JSON. `APIError.body` is the reply text, stripped, with your key replaced by `***`, cut at 500 characters; a status not listed above (401, or a redirect such as 302, which is not followed) raises `APIError` itself.
 
 GET requests are retried up to `retries` times (default 2: three tries in all, after waits of 1 s, then 2 s, doubling each time) on 429, 5xx and transport errors; `retries=0` turns retrying off. A `Retry-After` header is not read. POST requests
 are never retried, so a project is not created twice. The vendor allows one

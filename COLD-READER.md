@@ -31,3 +31,6 @@ Label: a narrow check of the 6 edited sentences only (text pasted, no tools), no
 
 ## Round 2 (fresh Sonnet, README only, 2026-12-24)
 Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers (the reader guessed right), vendor-side questions, and behaviour not worth a sentence (thread-safety of the shared session, `Retry-After` is stated not read). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.
+
+## Round 3 (fresh Sonnet, README-only file, 2026-12-24; the reader opened a README-only copy with Read, not pasted text)
+Again ~22-25 guesses each (the reader fills its cap). Fixed: contradictions the reader named (pypilib `summary()` wording; eepythontools exception bullet and TimeOut `TypeError` points; p2s "stops at that file" and `dynamic`); eeclouds passed-file name, order, empty file, safe YAML, Windows without `LOCALAPPDATA`; rush redirects. Left: guesses the README already answers, vendor-side questions (rush), and unimplemented commands (eeclouds). Not converged to "none": the cap of 25 means a reader never reports none while any marginal guess exists. The text edited after round 3 is untrialled.
