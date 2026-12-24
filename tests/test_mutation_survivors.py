@@ -6,7 +6,12 @@ import httpx
 import pytest
 
 import rush_analytics.client as client_module
-from rush_analytics import APIError, AsyncRushAnalyticsClient, RushAnalyticsClient
+from rush_analytics import (
+    APIError,
+    AsyncRushAnalyticsClient,
+    ResponseError,
+    RushAnalyticsClient,
+)
 
 
 def replying(status, text=""):
@@ -57,3 +62,37 @@ def test_async_client_makes_every_retry():
         asyncio.run(client.balance())
 
     assert len(requests) == 3
+
+
+def test_default_timeout_is_30_seconds():
+    assert client_module.DEFAULT_TIMEOUT == 30.0
+    assert RushAnalyticsClient("k")._http.timeout == httpx.Timeout(30.0)
+
+
+def test_report_periods_are_keyword_only():
+    client = RushAnalyticsClient("k")
+
+    with pytest.raises(TypeError):
+        client.ai_tracker_result("x", 1, "2026-01-01")
+
+
+def test_only_the_competitors_positions_report_needs_a_competitor():
+    _, transport = replying(200, "{}")
+
+    client = RushAnalyticsClient("k", transport=transport)
+
+    assert client.rank_tracker_result("competitors", 1) == {}
+
+
+def test_unreadable_body_is_cut_at_500_characters():
+    _, transport = replying(200, "x" * 600)
+
+    with pytest.raises(ResponseError) as caught:
+        RushAnalyticsClient("k", transport=transport).balance()
+
+    assert str(caught.value).endswith(": " + "x" * 500)
+
+
+def test_client_settings_are_keyword_only():
+    with pytest.raises(TypeError):
+        RushAnalyticsClient("k", "https://example.org")
