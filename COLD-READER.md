@@ -28,3 +28,6 @@ Contradictions it saw: none hard; "not run against the live API" next to detaile
 ## Narrow check (Haiku, 2026-12-24)
 
 Label: a narrow check of the 6 edited sentences only (text pasted, no tools), not a README trial. No hard conflict; one tension: "retried twice" against configurable `retries`. The README now says retried up to `retries` times (default 2, waits doubling from 1 s, `retries=0` turns it off; test `test_a_get_is_tried_retries_plus_one_times_with_doubling_waits`, red when the wait is changed). Text after this is untrialled. Left as the vendor's or obvious: the date format, `Retry-After` (not read), whether `async with` is required (it closes the client), what `transport` accepts (an httpx transport).
+
+## Round 2 (fresh Sonnet, README only, 2026-12-24)
+Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers (the reader guessed right), vendor-side questions, and behaviour not worth a sentence (thread-safety of the shared session, `Retry-After` is stated not read). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.

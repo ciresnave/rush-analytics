@@ -138,3 +138,40 @@ def test_a_get_is_tried_retries_plus_one_times_with_doubling_waits(
 
     assert len(count) == retries + 1
     assert waited == [float(2**n) for n in range(retries)]
+
+
+def test_the_default_base_url_drops_a_trailing_slash_and_close_exists() -> None:
+    assert client_module.DEFAULT_BASE_URL == "https://app.rush-analytics.com/apiv2"
+    client = RushAnalyticsClient("k", base_url="https://example.test/api/")
+    assert "https://example.test/api'" in repr(client)
+    client.close()
+    assert hasattr(rush_analytics.AsyncRushAnalyticsClient, "aclose")
+
+
+def test_an_unlisted_status_raises_apierror_itself_with_a_scrubbed_body() -> None:
+    def reply(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, text="  bad key secret-key  \n")
+
+    client = RushAnalyticsClient("secret-key", transport=httpx.MockTransport(reply))
+    with pytest.raises(rush_analytics.APIError) as caught:
+        client.balance()
+
+    assert type(caught.value) is rush_analytics.APIError
+    assert caught.value.body == "bad key ***"
+
+
+def test_a_retry_after_header_is_not_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    waits: list[float] = []
+    monkeypatch.setattr(client_module.time, "sleep", waits.append)
+    calls = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"Retry-After": "99"})
+        return httpx.Response(200, json={})
+
+    client = RushAnalyticsClient("k", transport=httpx.MockTransport(reply))
+    client.balance()
+
+    assert waits == [1.0]

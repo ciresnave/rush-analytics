@@ -39,7 +39,7 @@ as keyword arguments; `apikey` is added for you, and one you pass is replaced by
 
 `AsyncRushAnalyticsClient` (also imported from `rush_analytics`) has the same methods; await each one and use `async with`.
 
-Both are built as `RushAnalyticsClient(api_key, *, base_url=..., timeout=30.0, retries=2, transport=None)`. Everything after the key is keyword-only; an empty key or a negative `retries` raises `ValueError`.
+Both are built as `RushAnalyticsClient(api_key, *, base_url=..., timeout=30.0, retries=2, transport=None)`. Everything after the key is keyword-only; an empty key or a negative `retries` raises `ValueError`. `base_url` defaults to `https://app.rush-analytics.com/apiv2` (a trailing slash is dropped); `timeout` is httpx's, per request. A client made without `with` is closed with `close()` (`await aclose()` for the async one).
 
 Every method except the reference lists returns the decoded JSON exactly as the
 vendor sent it; the client does not check or reshape it, so a failure reported
@@ -84,9 +84,9 @@ raises `APIError` itself, which has `status_code` and `body`. Its subclasses are
 `BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
 access, expired subscription or no free threads), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
-response arrived; `ResponseError` means the body was not JSON.
+response arrived; `ResponseError` means the body was not JSON. `APIError.body` is the reply text, stripped, with your key replaced by `***`, cut at 500 characters; a status not listed above (401, for instance) raises `APIError` itself.
 
-GET requests are retried up to `retries` times (default 2: three tries in all, after waits of 1 s, then 2 s, doubling each time) on 429, 5xx and transport errors; `retries=0` turns retrying off. POST requests
+GET requests are retried up to `retries` times (default 2: three tries in all, after waits of 1 s, then 2 s, doubling each time) on 429, 5xx and transport errors; `retries=0` turns retrying off. A `Retry-After` header is not read. POST requests
 are never retried, so a project is not created twice. The vendor allows one
 request per second; the client does not pace your calls.
 
