@@ -20,7 +20,10 @@ def listed_after(label: str) -> set[str]:
     """The backticked words after ``label`` in the README's call table, on its own row."""
     (row,) = [line for line in README.splitlines() if line.startswith(f"| `{label}(")]
     notes = row.split("|")[2].split(":", 1)[1]
-    return set(re.findall(r"`([^`]+)`", notes)) - {"competitor"}
+    notes = notes.replace("(needs `competitor`)", "")
+    names = re.findall(r"`([^`]+)`", notes)
+    assert len(names) == len(set(names)), f"{label}: a name is listed twice"
+    return set(names)
 
 
 def test_the_readme_lists_the_kinds_and_reports_the_client_accepts() -> None:
@@ -186,3 +189,12 @@ def test_a_redirect_is_not_followed_and_raises_apierror() -> None:
         client.balance()
 
     assert caught.value.status_code == 302
+
+
+def test_the_async_client_raises_argument_errors_at_the_call() -> None:
+    """The README says an argument error is raised by the call, before anything is awaited."""
+    client = rush_analytics.AsyncRushAnalyticsClient("key")
+    with pytest.raises(ValueError, match="unknown result kind"):
+        client.result("nope", 1)
+    with pytest.raises(ValueError):
+        client.rank_tracker_result("competitors_positions", 1)

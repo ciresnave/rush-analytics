@@ -37,7 +37,7 @@ Creating a project uses your plan's limits. The `create_*` methods take the
 field names of the [vendor's API reference](https://app.rush-analytics.com/apiv2/doc/)
 as keyword arguments; `apikey` is added for you, and one you pass is replaced by the client's key.
 
-`AsyncRushAnalyticsClient` (also imported from `rush_analytics`) has the same methods; await each one and use `async with`.
+`AsyncRushAnalyticsClient` (also imported from `rush_analytics`) has the same methods; await each one and use `async with`. An argument error (an unknown `kind` or `report`, or a missing `competitor`) is raised by the call itself, before there is anything to await; failures from the network or the API surface when you await.
 
 Both are built as `RushAnalyticsClient(api_key, *, base_url=..., timeout=30.0, retries=2, transport=None)`. Everything after the key is keyword-only; an empty key or a negative `retries` raises `ValueError`. `base_url` defaults to `https://app.rush-analytics.com/apiv2` (a trailing slash is dropped); `timeout` is httpx's, per request. A client made without `with` is closed with `close()` (`await aclose()` for the async one).
 
