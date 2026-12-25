@@ -22,3 +22,13 @@ Tool: cosmic-ray 8.9.0 on `src/rush_analytics`, **full run** at `53a8933`, Pytho
 88 + 22 = 110 annotation mutants, plus 3 equivalent = 113. `_delay` is called only from the four retry sites, with `attempt` counting up from 0, so it never exceeds `retries`; the method is always the literal `"GET"` or `"POST"`. No test was added: a test that calls the private `_delay` with an impossible `attempt` would only pin the mutant, not a README claim.
 
 Counts at `53a8933`; later commits to `04acc03` change only `MUTATION.md` and `ROADMAP.md` (no `src`, no tests).
+
+## Rerun at `097a6c4` (2026-12-25)
+
+cosmic-ray 8.9.0 on `src/rush_analytics`, Python 3.14.7, one worker, per-mutant limit 60 s, baseline `pytest` passed first (106 tests): **314 listed = 311 killed + 3 survived + 0 timeouts recorded** (timeouts unconfirmed: the results database holds no timeout outcome, which is not a proof that none occurred), 0 without a test run. Was 201 killed and 113 survived at `53a8933`.
+
+The 110 annotation mutants are now killed by `tests/test_annotations.py` (added in `097a6c4`; `from __future__ import annotations` stops them being evaluated otherwise). That file was seen red by hand on `int | None` to `int ^ None` at `client.py` 150 (`project_ids`) and 218 (`_delay`), 2 of 2 tests failing each time, before this run.
+
+The 3 left are the same three on `client.py` line 225 (`attempt >= self._retries` to `==`; `request.method != "GET"` to `is not` and to `>`), reasoned equivalent, not proven (reasons in the table above).
+
+Counts at `097a6c4`; later commits: this file only.
