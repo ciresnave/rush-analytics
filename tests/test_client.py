@@ -1,9 +1,11 @@
 import asyncio
 import json
+import logging
 
 import httpx
 import pytest
 
+import rush_analytics
 import rush_analytics.client as client_module
 from rush_analytics import (
     APIError,
@@ -268,3 +270,29 @@ def test_async_client(sleeps):
     asyncio.run(run())
     assert len(server.requests) == 5
     assert sleeps == [1.0, 1.0]
+
+
+def test_every_exported_error_derives_from_the_base():
+    names = [n for n in rush_analytics.__all__ if n.endswith("Error")]
+    errors = [getattr(rush_analytics, n) for n in names]
+    assert len(errors) == 9
+    assert all(issubclass(e, rush_analytics.RushAnalyticsError) for e in errors)
+
+
+def test_async_client_has_the_same_endpoint_methods():
+    def public(cls):
+        lifecycle = {"close", "aclose"}
+        return {n for n in dir(cls) if not n.startswith("_") and n not in lifecycle}
+
+    assert public(AsyncRushAnalyticsClient) == public(RushAnalyticsClient)
+
+
+def test_httpx_logs_the_key_at_info(caplog):
+    with caplog.at_level(logging.INFO, logger="httpx"):
+        make(Recorder()).balance()
+    assert KEY in caplog.text
+
+
+def test_a_failure_reported_with_status_200_is_returned_as_is():
+    body = {"success": False, "errors": "no"}
+    assert make(Recorder(httpx.Response(200, json=body))).balance() == body
