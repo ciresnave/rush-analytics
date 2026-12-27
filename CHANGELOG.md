@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased (the number is allocated at gate time)
+
+- `APIError` documentation now says it is raised for 3xx as well as error statuses; docstrings added or corrected across `client.py` and `errors.py` (1 wrong, 27 missing). No behaviour change; 38 tests pin the claims.
+- `MUTATION.md` lists mutants per module.
+
 ## 0.2.3 - 2026-12-27 (allocated by pm-assist; lock refresh, patch)
 
 - Dependency lock refresh only.
