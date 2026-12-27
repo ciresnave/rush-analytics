@@ -289,3 +289,16 @@ def test_a_redirect_status_raises_api_error_though_it_is_not_an_error_status(sta
         client.balance()
     assert type(caught.value) is APIError
     assert caught.value.status_code == status
+
+
+def test_forbidden_error_lists_only_the_vendor_documented_403_causes() -> None:
+    """The vendor's swagger.json (read 2026-12-27) gives for 403: not available on your
+    plan, subscription expired, no more free API threads. A bad key is not listed."""
+    from pathlib import Path
+
+    from rush_analytics.errors import ForbiddenError
+
+    readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    for text in (ForbiddenError.__doc__ or "", readme):
+        assert "bad key" not in text.split("ForbiddenError")[-1][:200]
+    assert "plan without API access" in (ForbiddenError.__doc__ or "")

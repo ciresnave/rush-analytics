@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `APIError` documentation now says it is raised for 3xx as well as error statuses; docstrings added or corrected across `client.py` and `errors.py` (1 wrong, 27 missing). No behaviour change; 38 tests pin the claims.
 - `MUTATION.md` lists mutants per module.
+- `ForbiddenError` no longer lists a bad key as a 403 cause: the vendor's swagger.json (read 2026-12-27) lists only plan, expired subscription and no free threads. The routes and the `dataCollectionFrequency` field name match the same document.
 
 ## 0.2.3 - 2026-12-27 (allocated by pm-assist; lock refresh, patch)
 

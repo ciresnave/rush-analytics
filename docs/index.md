@@ -43,8 +43,8 @@ as keyword arguments; `apikey` is added for you.
 ## Errors
 
 Every error derives from `RushAnalyticsError`. `APIError` subclasses are
-`BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
-access, expired subscription or no free threads), `NotFoundError` (404),
+`BadRequestError` (400), `ForbiddenError` (403: plan without API
+access, expired subscription or no free threads, as the vendor lists them), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
 response arrived; `ResponseError` means the body was not JSON.
 

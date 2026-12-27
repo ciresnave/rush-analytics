@@ -81,8 +81,8 @@ An unknown `kind` or `report` raises `ValueError` before anything is sent.
 Import the exceptions from `rush_analytics`. Apart from `ValueError` for bad
 arguments, every error derives from `RushAnalyticsError`. Any other non-2xx status
 raises `APIError` itself, which has `status_code` and `body`. Its subclasses are
-`BadRequestError` (400), `ForbiddenError` (403: bad key, plan without API
-access, expired subscription or no free threads), `NotFoundError` (404),
+`BadRequestError` (400), `ForbiddenError` (403: plan without API
+access, expired subscription or no free threads, as the vendor lists them), `NotFoundError` (404),
 `RateLimitError` (429) and `ServerError` (5xx). `TransportError` means no
 response arrived; `ResponseError` means the body was not JSON. `APIError.body` is the reply text, stripped, with your API key replaced by `***`, cut at 500 characters; a status not listed above (401, or a redirect such as 302, which is not followed) raises `APIError` itself.
 
