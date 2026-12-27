@@ -32,3 +32,15 @@ The 110 annotation mutants are now killed by `tests/test_annotations.py` (added 
 The 3 left are the same three on `client.py` line 225 (`attempt >= self._retries` to `==`; `request.method != "GET"` to `is not` and to `>`), reasoned equivalent, not proven (reasons in the table above).
 
 Counts at `097a6c4`; later commits: this file only.
+
+## Mutants listed per module (2026-12-27 06:5xZ, `cosmic-ray init` 8.9.0 on `src/rush_analytics` at main `ed63645`)
+
+Total 314 (the same as the full run at `53a8933`: the code did not change since). Count of `mutation_specs` rows per module path, with a control in the same query; the earlier runs' own result databases were not kept, so this reads the listing, not those runs' reports.
+
+```
+(src/rush_analytics/__init__.py, 0)
+(src/rush_analytics/errors.py, 1)
+(src/rush_analytics/client.py, 313)   <- control, N > 0
+```
+
+`__init__.py` has no mutation site (imports and `__all__`); it is listed, not skipped. The one `errors.py` mutant is killed (the survivors table above is all in `client.py`).

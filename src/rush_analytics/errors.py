@@ -14,9 +14,13 @@ class ResponseError(RushAnalyticsError):
 
 
 class APIError(RushAnalyticsError):
-    """The API answered with an error status."""
+    """The API answered with a status other than 2xx (redirects are not followed)."""
 
     def __init__(self, status_code: int, body: str) -> None:
+        """Keep both as attributes.
+
+        The message is "HTTP <status>: <body>", or "HTTP <status>" for an empty body.
+        """
         super().__init__(f"HTTP {status_code}: {body}" if body else f"HTTP {status_code}")
         self.status_code = status_code
         self.body = body

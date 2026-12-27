@@ -83,6 +83,10 @@ def _check(value: str, allowed: frozenset[str], what: str) -> str:
 
 class _Endpoints:
     def __init__(self, api_key: str, base_url: str, retries: int) -> None:
+        """Store the settings; ValueError for an empty ``api_key`` or negative ``retries``.
+
+        A trailing "/" is removed from ``base_url``.
+        """
         if not api_key:
             raise ValueError("api_key must not be empty")
         if retries < 0:
@@ -92,6 +96,7 @@ class _Endpoints:
         self._retries = retries
 
     def __repr__(self) -> str:
+        """The class name and ``base_url``; the key is not shown."""
         return f"{type(self).__name__}(base_url={self._base_url!r})"
 
     def _call(self, request: _Request) -> Any:
@@ -113,47 +118,62 @@ class _Endpoints:
     # Project creation. Each returns {"id": ..., "type": ...}.
 
     def create_rank_tracker(self, **fields: Any) -> Any:
+        """POST /create/ranktracker with ``fields`` as the body; returns the reply."""
         return self._post("/create/ranktracker", fields)
 
     def create_fast_positions(self, **fields: Any) -> Any:
+        """POST /create/fpp with ``fields`` as the body; returns the reply."""
         return self._post("/create/fpp", fields)
 
     def create_top10(self, **fields: Any) -> Any:
+        """POST /create/top10 with ``fields`` as the body; returns the reply."""
         return self._post("/create/top10", fields)
 
     def create_indexation(self, **fields: Any) -> Any:
+        """POST /create/indexation with ``fields`` as the body; returns the reply."""
         return self._post("/create/indexation", fields)
 
     def create_suggest(self, **fields: Any) -> Any:
+        """POST /create/suggest with ``fields`` as the body; returns the reply."""
         return self._post("/create/suggest", fields)
 
     def create_wordstat(self, **fields: Any) -> Any:
+        """POST /create/wordstat with ``fields`` as the body; returns the reply."""
         return self._post("/create/wordstat", fields)
 
     def create_adwords(self, **fields: Any) -> Any:
+        """POST /create/adwords with ``fields`` as the body; returns the reply."""
         return self._post("/create/adwords", fields)
 
     def create_ai_results_tracker(self, **fields: Any) -> Any:
+        """POST /create/ai-results-tracker with ``fields`` as the body; returns the reply."""
         return self._post("/create/ai-results-tracker", fields)
 
     def update_rank_tracker(self, project_id: int) -> Any:
+        """POST /update/ranktracker for ``project_id``; returns the decoded reply."""
         return self._post("/update/ranktracker", {"projectId": project_id})
 
     # Status and account.
 
     def status(self, project_type: int, project_id: int) -> Any:
+        """GET /status/<project_type>/<project_id>; returns the decoded reply."""
         return self._get(f"/status/{int(project_type)}/{int(project_id)}")
 
     def balance(self) -> Any:
+        """GET /balance; returns the decoded reply."""
         return self._get("/balance")
 
     def project_ids(self, project_type: int | None = None) -> Any:
+        """GET /projectids; ``project_type`` is sent as ``projecttype`` unless None."""
         return self._get("/projectids", projecttype=project_type)
 
     # Results.
 
     def result(self, kind: str, project_id: int) -> Any:
-        """Result of a one-off project; ``kind`` is one of ``RESULT_KINDS``."""
+        """GET /result/<kind>/<project_id> of a one-off project.
+
+        ``kind`` must be in ``RESULT_KINDS``, else ValueError (nothing is sent).
+        """
         _check(kind, RESULT_KINDS, "result kind")
         return self._get(f"/result/{kind}/{int(project_id)}")
 
@@ -167,7 +187,12 @@ class _Endpoints:
         period_end: str | None = None,
         competitor: str | None = None,
     ) -> Any:
-        """One page of a rank tracker report (see ``RANK_TRACKER_REPORTS``)."""
+        """One page (default 1) of a rank tracker report (see ``RANK_TRACKER_REPORTS``).
+
+        The periods and ``competitor`` are keyword-only and left out when None.
+        ValueError (nothing sent) for an unknown report, or for
+        ``competitors_positions`` without a ``competitor``.
+        """
         _check(report, RANK_TRACKER_REPORTS, "rank tracker report")
         if report == "competitors_positions" and not competitor:
             raise ValueError("competitors_positions requires a competitor")
@@ -186,7 +211,11 @@ class _Endpoints:
         period_start: str | None = None,
         period_end: str | None = None,
     ) -> Any:
-        """An AI results tracker report (see ``AI_TRACKER_REPORTS``)."""
+        """An AI results tracker report (see ``AI_TRACKER_REPORTS``).
+
+        The periods are keyword-only and left out when None. ValueError (nothing
+        sent) for an unknown report.
+        """
         _check(report, AI_TRACKER_REPORTS, "AI tracker report")
         return self._get(
             f"/result/ai-results-tracker/{report}/{int(project_id)}",
@@ -195,22 +224,26 @@ class _Endpoints:
         )
 
     def gds(self, report: str, project_id: int) -> Any:
-        """A Google Data Studio feed (see ``GDS_REPORTS``)."""
+        """A Google Data Studio feed (see ``GDS_REPORTS``); ValueError if unknown."""
         _check(report, GDS_REPORTS, "GDS report")
         return self._get(f"/gds/{report}/{int(project_id)}")
 
     # Public reference lists. Each returns a list of text lines.
 
     def languages(self) -> Any:
+        """GET /apiLanguages.php (host root, no key); returns the non-empty lines."""
         return self._list("apiLanguages")
 
     def google_regions(self) -> Any:
+        """GET /apiRegionsGoogle.php (host root, no key); returns the non-empty lines."""
         return self._list("apiRegionsGoogle")
 
     def yandex_regions(self) -> Any:
+        """GET /apiRegionsYandex.php (host root, no key); returns the non-empty lines."""
         return self._list("apiRegionsYandex")
 
     def frequencies(self) -> Any:
+        """GET /apiFrequencies.php (host root, no key); returns the non-empty lines."""
         return self._list("apiFrequencies")
 
     # Shared request handling.
@@ -258,6 +291,12 @@ class RushAnalyticsClient(_Endpoints):
         retries: int = DEFAULT_RETRIES,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
+        """Settings are keyword-only.
+
+        ``timeout`` is in seconds. ``retries`` is how many times a failed GET is
+        repeated (waits 1, 2, 4... seconds); a POST is never repeated.
+        ``transport`` replaces the default httpx transport.
+        """
         super().__init__(api_key, base_url, retries)
         self._http = httpx.Client(timeout=timeout, transport=transport)
 
@@ -281,12 +320,15 @@ class RushAnalyticsClient(_Endpoints):
             attempt += 1
 
     def close(self) -> None:
+        """Close the underlying httpx client; further calls raise RuntimeError."""
         self._http.close()
 
     def __enter__(self) -> Self:
+        """Return the client itself."""
         return self
 
     def __exit__(self, *exc_info: object) -> None:
+        """Call ``close()``."""
         self.close()
 
 
@@ -302,6 +344,12 @@ class AsyncRushAnalyticsClient(_Endpoints):
         retries: int = DEFAULT_RETRIES,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
+        """Settings are keyword-only.
+
+        ``timeout`` is in seconds. ``retries`` is how many times a failed GET is
+        repeated (waits 1, 2, 4... seconds); a POST is never repeated.
+        ``transport`` replaces the default httpx transport.
+        """
         super().__init__(api_key, base_url, retries)
         self._http = httpx.AsyncClient(timeout=timeout, transport=transport)
 
@@ -324,10 +372,13 @@ class AsyncRushAnalyticsClient(_Endpoints):
             attempt += 1
 
     async def aclose(self) -> None:
+        """Close the underlying httpx client; further calls raise RuntimeError."""
         await self._http.aclose()
 
     async def __aenter__(self) -> Self:
+        """Return the client itself."""
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
+        """Await ``aclose()``."""
         await self.aclose()
