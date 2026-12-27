@@ -31,7 +31,7 @@ class BadRequestError(APIError):
 
 
 class ForbiddenError(APIError):
-    """403: plan without API access, expired subscription or no free threads (the vendor's list)."""
+    """403: plan without API access, expired subscription or no free threads."""
 
 
 class NotFoundError(APIError):
