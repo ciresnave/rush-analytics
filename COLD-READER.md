@@ -43,3 +43,6 @@ Found and fixed in the README: ambiguous wording only (rush "your key" and how `
 
 ### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
 Round 6 (25 guesses; A/B/C/D 12/7/6/0, plus 1 D sentence). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. D sentence: "apart from ValueError, every error derives from RushAnalyticsError" (TypeError for a non-integer id and RuntimeError after `close()` also escape it). B fixed: `status` for any type and id, `transport` types, `project_ids`, `competitor`, slash in AI-tracker reports, reference lists from the host root, error class siblings. Also: the 403 causes checked against the vendor swagger.json (bad key removed). Each B/D has a test, red by hand. Round 7 not yet run.
+
+### Round 7 (fresh Sonnet readers on the round-6 README, then a Sonnet code check; not independent), 2026-12-27
+Round 7 (25 guesses; A/B/C/D 5/17/2/1). The one D (the API key is in the query string only for GETs; POSTs carry it in the JSON body) is fixed with a test red by hand. The B items are not yet fixed: the count of B did not fall, so this is not converged; whether to run another round is for pm-ants. The two passes shared a method (both Sonnet).

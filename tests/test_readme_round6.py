@@ -111,3 +111,19 @@ def test_argument_and_closed_client_errors_are_outside_the_package_hierarchy() -
         client.balance()
     for caught in (type_error, value_error, closed):
         assert not isinstance(caught.value, RushAnalyticsError)
+
+
+def test_key_is_in_the_query_for_get_and_in_the_json_body_for_post() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={})
+
+    client = RushAnalyticsClient("k3y", transport=httpx.MockTransport(handler))
+    client.balance()
+    client.update_rank_tracker(1)
+    get, post = seen
+    assert get.url.params["apikey"] == "k3y"
+    assert "apikey" not in post.url.params
+    assert b'"apikey"' in post.content and b"k3y" in post.content

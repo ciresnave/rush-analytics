@@ -92,8 +92,8 @@ request per second; the client does not pace your calls.
 
 ## API key safety
 
-The API takes the key in the query string. This package keeps it out of its
-exceptions, but `httpx` logs full request URLs at `INFO` level: if you enable
+GET requests carry the key in the query string; POST requests (`create_*`, `update_rank_tracker`) carry it in the JSON body, not in the URL. This package keeps it out of its
+exceptions, but `httpx` logs full request URLs at `INFO` level, so GET keys show there: if you enable
 `INFO` logging, raise the `httpx` logger to `WARNING`.
 
 ## Development
