@@ -40,3 +40,6 @@ Stop when a round yields 0 new hard contradictions and every remaining guess is 
 
 ## Narrow check after round 3 (Haiku, edited sentences only; not a README round)
 Found and fixed in the README: ambiguous wording only (rush "your key" and how `retries` counts tries; eeclouds a null-only file (now stated, test added, RED on a hand break) and "any other system"; eepythontools naive-input failure points and the nesting-depth wording; pypilib which methods are excluded; p2s "that file" and Poetry's table named). The sentences changed by these fixes are untrialled.
+
+### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
+Round 6 (25 guesses; A/B/C/D 12/7/6/0, plus 1 D sentence). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. D sentence: "apart from ValueError, every error derives from RushAnalyticsError" (TypeError for a non-integer id and RuntimeError after `close()` also escape it). B fixed: `status` for any type and id, `transport` types, `project_ids`, `competitor`, slash in AI-tracker reports, reference lists from the host root, error class siblings. Also: the 403 causes checked against the vendor swagger.json (bad key removed). Each B/D has a test, red by hand. Round 7 not yet run.
