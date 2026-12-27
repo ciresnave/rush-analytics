@@ -127,3 +127,9 @@ def test_key_is_in_the_query_for_get_and_in_the_json_body_for_post() -> None:
     assert get.url.params["apikey"] == "k3y"
     assert "apikey" not in post.url.params
     assert b'"apikey"' in post.content and b"k3y" in post.content
+
+
+def test_timeout_seconds_apply_to_each_httpx_phase_separately() -> None:
+    client = RushAnalyticsClient(KEY, timeout=7.5, transport=_recorder([]))
+    timeout = client._http.timeout
+    assert (timeout.connect, timeout.read, timeout.write, timeout.pool) == (7.5, 7.5, 7.5, 7.5)
